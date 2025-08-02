@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Upload</title>
+</head>
+<body>
+    <h1>Test Image Upload</h1>
+    
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" id="imageFile" name="file" accept="image/*" required>
+        <textarea id="description" name="description" placeholder="Description (optional)"></textarea>
+        <button type="submit">Upload and Analyze</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = 'Analyzing...';
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    console.log('Upload result:', result);
+                    resultDiv.innerHTML = `
+                        <h3>Analysis Results:</h3>
+                        <p>Confidence: ${result.confidence}%</p>
+                        <p>Predictions: ${JSON.stringify(result.predictions, null, 2)}</p>
+                        <p>Recommendation: ${JSON.stringify(result.recommendation, null, 2)}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `Error: ${result.error}`;
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                resultDiv.innerHTML = `Network error: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html> 

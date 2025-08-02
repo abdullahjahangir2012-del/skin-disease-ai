@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Information - SKINALYZE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-stethoscope"></i> SKINALYZE</h1>
+                <p>Comprehensive information about common skin conditions</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/diseases" class="nav-link active"><i class="fas fa-book-medical"></i> Disease Info</a>
+            <a href="/about" class="nav-link"><i class="fas fa-info-circle"></i> About</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="diseases-grid">
+                {% for disease_key, disease_info in diseases.items() %}
+                <div class="disease-card">
+                    <div class="disease-header">
+                        <h3>{{ disease_info.name }}</h3>
+                        <span class="disease-severity">{{ disease_info.severity_levels.mild if disease_info.severity_levels else 'Varies' }}</span>
+                    </div>
+                    
+                    <div class="disease-description">
+                        <p>{{ disease_info.description }}</p>
+                    </div>
+                    
+                    <div class="disease-symptoms">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Common Symptoms</h4>
+                        <ul>
+                            {% for symptom in disease_info.symptoms[:4] %}
+                            <li>{{ symptom }}</li>
+                            {% endfor %}
+                            {% if disease_info.symptoms|length > 4 %}
+                            <li><em>... and {{ disease_info.symptoms|length - 4 }} more</em></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    
+                    <div class="disease-treatments">
+                        <h4><i class="fas fa-pills"></i> Treatment Options</h4>
+                        <ul>
+                            {% for treatment in disease_info.treatments[:3] %}
+                            <li>{{ treatment }}</li>
+                            {% endfor %}
+                            {% if disease_info.treatments|length > 3 %}
+                            <li><em>... and {{ disease_info.treatments|length - 3 }} more</em></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    
+                    <div class="disease-warning">
+                        <h4><i class="fas fa-user-md"></i> When to See a Doctor</h4>
+                        <p>{{ disease_info.when_to_see_doctor }}</p>
+                    </div>
+                    
+                    <div class="disease-prevention">
+                        <h4><i class="fas fa-shield-alt"></i> Prevention Tips</h4>
+                        <ul>
+                            {% for tip in disease_info.prevention[:3] %}
+                            <li>{{ tip }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Disclaimer -->
+            <section class="disclaimer-section">
+                <div class="disclaimer-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Important Disclaimer</h3>
+                    <p><strong>This information is for educational purposes only and should NOT replace professional medical advice.</strong></p>
+                    <ul>
+                        <li>Always consult a healthcare professional for proper diagnosis</li>
+                        <li>This information is for learning and reference only</li>
+                        <li>Serious skin conditions require immediate medical attention</li>
+                        <li>Treatment should be prescribed by qualified healthcare providers</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SKINALYZE. Educational tool only.</p>
+            <div class="credits">
+                <p><strong>Made by:</strong> Abdullah Jahangir, Huzaifa Akhtar, Saim Sultan, Muhammad Huzaifa</p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Tracking - SKINALYZE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-stethoscope"></i> SKINALYZE</h1>
+                <p>Track your skin health progress</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/diseases" class="nav-link"><i class="fas fa-book-medical"></i> Disease Info</a>
+            <a href="/about" class="nav-link"><i class="fas fa-info-circle"></i> About</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/profile" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Scan Details -->
+            <section class="scan-details-section">
+                <div class="scan-details-card">
+                    <div class="scan-header">
+                        <h2><i class="fas fa-chart-line"></i> Progress Tracking - Scan #{{ scan[0] }}</h2>
+                        <a href="/dashboard" class="btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                    
+                    <div class="scan-info-grid">
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-calendar"></i> Scan Date
+                            </div>
+                            <div class="info-value">{{ scan[7] }}</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-percentage"></i> Confidence Score
+                            </div>
+                            <div class="info-value">{{ scan[5] }}%</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-shield-alt"></i> Risk Level
+                            </div>
+                            <div class="info-value">
+                                <span class="risk-level {{ scan[6] }}">{{ scan[6].title() }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if scan[3] %}
+                        <div class="info-item full-width">
+                            <div class="info-label">
+                                <i class="fas fa-comment"></i> Description
+                            </div>
+                            <div class="info-value">{{ scan[3] }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Entries -->
+            <section class="progress-section">
+                <div class="progress-card">
+                    <div class="progress-header">
+                        <h2><i class="fas fa-history"></i> Progress History</h2>
+                        <button class="btn-primary" onclick="showAddProgressForm()">
+                            <i class="fas fa-plus"></i> Add Progress Entry
+                        </button>
+                    </div>
+                    
+                    {% if progress_entries %}
+                        <div class="progress-timeline">
+                            {% for entry in progress_entries %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-header">
+                                        <h4>Progress Entry #{{ entry[0] }}</h4>
+                                        <span class="timeline-date">{{ entry[6] }}</span>
+                                    </div>
+                                    
+                                    {% if entry[3] %}
+                                    <div class="timeline-text">
+                                        <p><strong>Treatment Notes:</strong> {{ entry[3] }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if entry[4] %}
+                                    <div class="improvement-score">
+                                        <span class="score-label">Improvement Score:</span>
+                                        <span class="score-value">{{ entry[4] }}/10</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if entry[5] %}
+                                    <div class="follow-up">
+                                        <span class="follow-up-label">Follow-up Date:</span>
+                                        <span class="follow-up-date">{{ entry[5] }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>No progress entries yet</h3>
+                            <p>Start tracking your progress by adding your first entry.</p>
+                            <button class="btn-primary" onclick="showAddProgressForm()">
+                                <i class="fas fa-plus"></i> Add First Entry
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Add Progress Form (Hidden by default) -->
+            <section class="add-progress-section" id="addProgressSection" style="display: none;">
+                <div class="add-progress-card">
+                    <h2><i class="fas fa-plus-circle"></i> Add Progress Entry</h2>
+                    
+                    <form method="POST" action="/add_progress" class="progress-form">
+                        <input type="hidden" name="scan_id" value="{{ scan[0] }}">
+                        
+                        <div class="form-group">
+                            <label for="treatment_notes">
+                                <i class="fas fa-edit"></i> Treatment Notes
+                            </label>
+                            <textarea id="treatment_notes" name="treatment_notes" rows="4" 
+                                      placeholder="Describe any treatments, medications, or changes you've noticed..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="improvement_score">
+                                <i class="fas fa-star"></i> Improvement Score (1-10)
+                            </label>
+                            <select id="improvement_score" name="improvement_score">
+                                <option value="">Select improvement level</option>
+                                <option value="1">1 - No improvement</option>
+                                <option value="2">2 - Slight improvement</option>
+                                <option value="3">3 - Minor improvement</option>
+                                <option value="4">4 - Some improvement</option>
+                                <option value="5">5 - Moderate improvement</option>
+                                <option value="6">6 - Good improvement</option>
+                                <option value="7">7 - Very good improvement</option>
+                                <option value="8">8 - Great improvement</option>
+                                <option value="9">9 - Excellent improvement</option>
+                                <option value="10">10 - Complete recovery</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="follow_up_date">
+                                <i class="fas fa-calendar-check"></i> Follow-up Date
+                            </label>
+                            <input type="date" id="follow_up_date" name="follow_up_date">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Progress Entry
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="hideAddProgressForm()">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="actions-section">
+                <div class="actions-card">
+                    <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                    
+                    <div class="actions-grid">
+                        <a href="/" class="action-item">
+                            <i class="fas fa-camera"></i>
+                            <h3>New Scan</h3>
+                            <p>Upload and analyze a new image</p>
+                        </a>
+                        
+                        <a href="/dashboard" class="action-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <h3>Dashboard</h3>
+                            <p>View your health overview</p>
+                        </a>
+                        
+                        <a href="/profile" class="action-item">
+                            <i class="fas fa-user-edit"></i>
+                            <h3>Update Profile</h3>
+                            <p>Manage your health information</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SKINALYZE. Educational tool only.</p>
+            <div class="credits">
+                <p><strong>Made by:</strong> Abdullah Jahangir, Huzaifa Akhtar, Saim Sultan, Muhammad Huzaifa</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        function showAddProgressForm() {
+            document.getElementById('addProgressSection').style.display = 'block';
+            document.getElementById('addProgressSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function hideAddProgressForm() {
+            document.getElementById('addProgressSection').style.display = 'none';
+        }
+    </script>
+</body>
+</html> 

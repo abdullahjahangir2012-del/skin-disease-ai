@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - SKINALYZE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-stethoscope"></i> SKINALYZE</h1>
+                <p>Your notifications and health updates</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/diseases" class="nav-link"><i class="fas fa-book-medical"></i> Disease Info</a>
+            <a href="/about" class="nav-link"><i class="fas fa-info-circle"></i> About</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/profile" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Notifications Section -->
+            <section class="notifications-section">
+                <div class="notifications-card">
+                    <div class="notifications-header">
+                        <h2><i class="fas fa-bell"></i> Notifications</h2>
+                        <div class="notifications-actions">
+                            <button class="btn-secondary" onclick="markAllRead()">
+                                <i class="fas fa-check-double"></i> Mark All Read
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if notifications %}
+                        <div class="notifications-list">
+                            {% for notification in notifications %}
+                            <div class="notification-item {{ 'unread' if not notification[4] else 'read' }}" data-id="{{ notification[0] }}">
+                                <div class="notification-icon">
+                                    {% if notification[2] == 'follow_up' %}
+                                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                                    {% elif notification[2] == 'reminder' %}
+                                        <i class="fas fa-clock text-info"></i>
+                                    {% elif notification[2] == 'update' %}
+                                        <i class="fas fa-info-circle text-primary"></i>
+                                    {% else %}
+                                        <i class="fas fa-bell text-secondary"></i>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="notification-content">
+                                    <div class="notification-header">
+                                        <h4>{{ notification[2].replace('_', ' ').title() }}</h4>
+                                        <span class="notification-time">{{ notification[5] }}</span>
+                                    </div>
+                                    <p>{{ notification[3] }}</p>
+                                    
+                                    {% if not notification[4] %}
+                                    <div class="notification-actions">
+                                        <button class="btn-small" onclick="markAsRead({{ notification[0] }})">
+                                            <i class="fas fa-check"></i> Mark as Read
+                                        </button>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <h3>No notifications</h3>
+                            <p>You're all caught up! Check back later for health updates and reminders.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Notification Settings -->
+            <section class="settings-section">
+                <div class="settings-card">
+                    <h2><i class="fas fa-cog"></i> Notification Settings</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4><i class="fas fa-exclamation-triangle"></i> Follow-up Reminders</h4>
+                                <p>Get notified about follow-up scans and health check-ups</p>
+                            </div>
+                            <div class="setting-toggle">
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4><i class="fas fa-chart-line"></i> Progress Updates</h4>
+                                <p>Receive updates about your skin health progress</p>
+                            </div>
+                            <div class="setting-toggle">
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4><i class="fas fa-book-medical"></i> Health Tips</h4>
+                                <p>Get helpful tips and information about skin health</p>
+                            </div>
+                            <div class="setting-toggle">
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="actions-section">
+                <div class="actions-card">
+                    <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                    
+                    <div class="actions-grid">
+                        <a href="/dashboard" class="action-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <h3>Dashboard</h3>
+                            <p>View your health overview</p>
+                        </a>
+                        
+                        <a href="/" class="action-item">
+                            <i class="fas fa-camera"></i>
+                            <h3>New Scan</h3>
+                            <p>Upload and analyze an image</p>
+                        </a>
+                        
+                        <a href="/profile" class="action-item">
+                            <i class="fas fa-user-edit"></i>
+                            <h3>Update Profile</h3>
+                            <p>Manage your preferences</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SKINALYZE. Educational tool only.</p>
+            <div class="credits">
+                <p><strong>Made by:</strong> Abdullah Jahangir, Huzaifa Akhtar, Saim Sultan, Muhammad Huzaifa</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        function markAsRead(notificationId) {
+            fetch(`/mark_notification_read/${notificationId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const notification = document.querySelector(`[data-id="${notificationId}"]`);
+                        notification.classList.remove('unread');
+                        notification.classList.add('read');
+                        notification.querySelector('.notification-actions').style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error marking notification as read:', error));
+        }
+        
+        function markAllRead() {
+            const unreadNotifications = document.querySelectorAll('.notification-item.unread');
+            unreadNotifications.forEach(notification => {
+                const notificationId = notification.getAttribute('data-id');
+                markAsRead(notificationId);
+            });
+        }
+    </script>
+</body>
+</html> 

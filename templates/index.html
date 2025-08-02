@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩺 SKINALYZE - AI-Powered Skin Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <img src="{{ url_for('static', filename='images/skinalyze-logo.svg') }}" alt="SKINALYZE Logo" class="loading-logo">
+        <div class="loading-text">SKINALYZE</div>
+        <div class="loading-subtitle">AI-Powered Skin Analysis</div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-stethoscope"></i> SKINALYZE</h1>
+                <p>Advanced AI-powered skin condition analysis and diagnosis</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <a href="/" class="nav-link active"><i class="fas fa-home"></i> Home</a>
+            <a href="/diseases" class="nav-link"><i class="fas fa-book-medical"></i> Disease Info</a>
+            <a href="/about" class="nav-link"><i class="fas fa-info-circle"></i> About</a>
+            {% if session.user_id %}
+                <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/profile" class="nav-link"><i class="fas fa-user"></i> Profile</a>
+                <a href="/logout" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% else %}
+                <a href="/login" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+                <a href="/register" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
+            {% endif %}
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Message -->
+            {% if session.user_id %}
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2><i class="fas fa-heart"></i> Welcome back, {{ session.username }}!</h2>
+                    <p>Track your skin health journey with personalized insights and progress monitoring.</p>
+                    <div class="welcome-actions">
+                        <a href="/dashboard" class="btn-primary">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                        <a href="/profile" class="btn-secondary">
+                            <i class="fas fa-user"></i> View Profile
+                        </a>
+                    </div>
+                </div>
+            </section>
+            {% else %}
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2><i class="fas fa-star"></i> Get Started with Skin Health Tracking</h2>
+                    <p>Create an account to unlock personalized features, progress tracking, and detailed health insights.</p>
+                    <div class="welcome-actions">
+                        <a href="/register" class="btn-primary">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </a>
+                        <a href="/login" class="btn-secondary">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <h2><i class="fas fa-camera"></i> Upload Image</h2>
+                    <p>Upload a clear photo of the skin condition for AI analysis</p>
+                    
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload or drag and drop</p>
+                            <p class="file-types">Supported: JPG, PNG, GIF, BMP (Max 16MB)</p>
+                            <input type="file" id="imageFile" name="file" accept="image/*" hidden>
+                        </div>
+                        
+                        <div class="preview-area" id="previewArea" style="display: none;">
+                            <img id="imagePreview" src="" alt="Preview">
+                            <button type="button" id="removeImage" class="btn-secondary">
+                                <i class="fas fa-times"></i> Remove
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">
+                                <i class="fas fa-comment"></i> Describe Symptoms (Optional)
+                            </label>
+                            <textarea 
+                                id="description" 
+                                name="description" 
+                                placeholder="Describe any symptoms, when they started, any triggers, etc..."
+                                rows="4"
+                            ></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary" id="analyzeBtn">
+                            <i class="fas fa-search"></i> Analyze with AI
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Text Analysis Section -->
+            <section class="text-analysis-section">
+                <div class="text-analysis-card">
+                    <h2><i class="fas fa-keyboard"></i> Text Analysis Only</h2>
+                    <p>Describe symptoms in text for AI analysis without uploading an image</p>
+                    
+                    <form id="textAnalysisForm">
+                        <div class="form-group">
+                            <label for="textDescription">
+                                <i class="fas fa-edit"></i> Describe Your Symptoms
+                            </label>
+                            <textarea 
+                                id="textDescription" 
+                                placeholder="Describe your skin condition, symptoms, location, duration, etc..."
+                                rows="6"
+                                required
+                            ></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-brain"></i> Analyze Text
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-card">
+                    <h2><i class="fas fa-chart-line"></i> AI Analysis Results</h2>
+                    
+                    <div class="loading" id="loadingResults">
+                        <div class="spinner"></div>
+                        <p>AI is analyzing your image...</p>
+                    </div>
+                    
+                    <div class="results-content" id="resultsContent" style="display: none;">
+                        <!-- Results will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Disclaimer -->
+            <section class="disclaimer-section">
+                <div class="disclaimer-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Important Disclaimer</h3>
+                    <p><strong>This AI system is for educational purposes only and should NOT replace professional medical advice.</strong></p>
+                    <ul>
+                        <li>Always consult a healthcare professional for proper diagnosis</li>
+                        <li>This tool is for preliminary screening and learning</li>
+                        <li>Serious skin conditions require immediate medical attention</li>
+                        <li>The AI may not be 100% accurate</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 SKINALYZE. Educational tool only.</p>
+            <div class="credits">
+                <p><strong>Made by:</strong> Abdullah Jahangir, Huzaifa Akhtar, Saim Sultan, Muhammad Huzaifa</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html> 
